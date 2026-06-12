@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PRD Generator
 
-## Getting Started
+Wizard berbasis web untuk menulis Product Requirements Document (PRD) secara terstruktur dan cepat — tanpa mulai dari blank page. Jawab 7 pertanyaan kunci, dan dapatkan PRD Markdown siap pakai yang bisa langsung di-copy. Tanpa login.
 
-First, run the development server:
+## Fitur
+
+- **Wizard 8 step** dengan progress indicator dan navigasi back/next (state dipertahankan).
+- **AI Assist** (OpenAI-compatible API, base URL custom): deteksi tipe aplikasi, rekomendasi tech stack, dan saran 5 fitur MVP.
+- **Hybrid input**: pilih dari opsi pre-filled / tag pill, atau ketik sendiri.
+- **Output Markdown** dirender visual dengan efek typewriter + tombol Copy Markdown satu klik.
+- **Persistence opsional** via Neon (PostgreSQL) + Drizzle ORM (`POST /api/prd`, `GET /api/prd/[id]`).
+
+## Setup
 
 ```bash
+npm install
+cp .env.example .env.local
+# isi OPENAI_API_KEY + OPENAI_BASE_URL + OPENAI_MODEL (wajib untuk AI assist)
+# isi DATABASE_URL (opsional, untuk fitur simpan PRD)
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+> Tanpa `OPENAI_API_KEY`, wizard tetap berfungsi penuh secara manual — hanya tombol AI assist yang menampilkan error.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Database (opsional)
 
-## Learn More
+Schema ada di `src/db/schema.ts`. Setelah mengisi `DATABASE_URL` (Neon):
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npx drizzle-kit push      # development
+npx drizzle-kit migrate   # production
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Tech Stack
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Frontend/Backend:** Next.js 16 (App Router) + Tailwind CSS v4
+- **AI:** OpenAI-compatible API (base URL & model via env) via server-side route `/api/ai-suggest` — API key tidak pernah ter-expose ke client
+- **Database:** Neon (serverless PostgreSQL) + Drizzle ORM
+- **Deployment:** Vercel
